@@ -129,14 +129,28 @@ const faqs = [
 
   const form = document.querySelector<HTMLFormElement>('#matriculas-2027');
 
+  // A validação nativa bloqueia o evento submit; por isso o erro é medido via 'invalid'.
+  let errorTimer: number | undefined;
+  const invalidNames = new Set<string>();
+  form?.addEventListener('invalid', (event) => {
+    const name = (event.target as HTMLInputElement).name;
+    if (name) invalidNames.add(name);
+    window.clearTimeout(errorTimer);
+    errorTimer = window.setTimeout(() => {
+      ((window as any).dataLayer = (window as any).dataLayer || []).push({
+        event: 'form_submit_error',
+        form_name: 'matricula_2027',
+        form_location: 'matriculas-2027',
+        error_fields: [...invalidNames].join(','),
+      });
+      invalidNames.clear();
+    }, 50);
+  }, true);
+
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
     const dl = ((window as any).dataLayer = (window as any).dataLayer || []);
-    if (!form.reportValidity()) {
-      const invalid = [...form.querySelectorAll<HTMLInputElement>(':invalid')].map((el) => el.name).filter(Boolean);
-      dl.push({ event: 'form_submit_error', form_name: 'matricula_2027', form_location: 'matriculas-2027', error_fields: [...new Set(invalid)].join(',') });
-      return;
-    }
+    if (!form.reportValidity()) return;
 
     const values = new FormData(form);
     const message = [
