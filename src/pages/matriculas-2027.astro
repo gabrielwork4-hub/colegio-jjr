@@ -131,7 +131,12 @@ const faqs = [
 
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    const dl = ((window as any).dataLayer = (window as any).dataLayer || []);
+    if (!form.reportValidity()) {
+      const invalid = [...form.querySelectorAll<HTMLInputElement>(':invalid')].map((el) => el.name).filter(Boolean);
+      dl.push({ event: 'form_submit_error', form_name: 'matricula_2027', form_location: 'matriculas-2027', error_fields: [...new Set(invalid)].join(',') });
+      return;
+    }
 
     const values = new FormData(form);
     const message = [
@@ -148,7 +153,23 @@ const faqs = [
     ].join('\\n');
 
     const baseUrl = form.dataset.whatsappBase?.split('?')[0];
-    if (baseUrl) window.location.href = `${baseUrl}?text=${encodeURIComponent(message)}`;
+    if (!baseUrl) return;
+    const target = `${baseUrl}?text=${encodeURIComponent(message)}`;
+    let redirected = false;
+    const go = () => { if (!redirected) { redirected = true; window.location.href = target; } };
+    // Sem dados pessoais: apenas segmento, série e turno.
+    dl.push({
+      event: 'form_submit_success',
+      form_name: 'matricula_2027',
+      form_location: 'matriculas-2027',
+      segmento: String(values.get('segmento') || ''),
+      serie: String(values.get('serie') || ''),
+      turno: String(values.get('turno') || ''),
+      interesse: String(values.get('interesse') || ''),
+      eventCallback: go,
+      eventTimeout: 1000,
+    });
+    setTimeout(go, 1000);
   });
 
   form?.querySelectorAll<HTMLInputElement>('[name="segmento"]').forEach((segment) => {
