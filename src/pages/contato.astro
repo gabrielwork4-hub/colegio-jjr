@@ -52,13 +52,32 @@ import { school, fullStreet, mapsQuery, mapsEmbed, whatsappLink } from '../utils
   document.querySelectorAll<HTMLFormElement>('[data-whatsapp-lead]').forEach((form) => {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      const dl = ((window as any).dataLayer = (window as any).dataLayer || []);
+      const formName = form.id || 'contato';
+      if (!form.reportValidity()) {
+        const invalid = [...form.querySelectorAll<HTMLInputElement>(':invalid')].map((el) => el.name).filter(Boolean);
+        dl.push({ event: 'form_submit_error', form_name: formName, form_location: 'contato', error_fields: [...new Set(invalid)].join(',') });
+        return;
+      }
       const fields = new FormData(form);
       const details = [...fields.entries()]
         .filter(([key, value]) => key !== 'mensagem' && String(value).trim())
         .map(([key, value]) => `*${key[0].toUpperCase()}${key.slice(1)}:* ${String(value).trim()}`);
       const message = `${decodeURIComponent(form.dataset.whatsappBase!.split('?text=')[1] || '')}\n\n${details.join('\n')}${String(fields.get('mensagem') || '').trim() ? `\n*Mensagem:* ${String(fields.get('mensagem')).trim()}` : ''}`;
-      window.location.href = `${form.dataset.whatsappBase!.split('?')[0]}?text=${encodeURIComponent(message)}`;
+      const target = `${form.dataset.whatsappBase!.split('?')[0]}?text=${encodeURIComponent(message)}`;
+      let redirected = false;
+      const go = () => { if (!redirected) { redirected = true; window.location.href = target; } };
+      // Sem dados pessoais: apenas segmento e assunto.
+      dl.push({
+        event: 'form_submit_success',
+        form_name: formName,
+        form_location: 'contato',
+        segmento: String(fields.get('segmento') || ''),
+        assunto: String(fields.get('assunto') || ''),
+        eventCallback: go,
+        eventTimeout: 1000,
+      });
+      setTimeout(go, 1000);
     });
   });
 </script>
