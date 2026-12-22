@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { internalPath } from '../utils/site';
 import { school, whatsappLink } from '../utils/school';
 import IconBadge from '../components/IconBadge.astro';
+import ObmepHighlight from '../components/ObmepHighlight.astro';
 
 const heroImage = '/fotos/home-hero-alunas-biblioteca.webp';
 const segments = [
@@ -134,6 +135,8 @@ const segments = [
       </div>
     </div>
   </section>
+
+  <ObmepHighlight />
 
   <section class="section final-blocks">
     <div class="shell final-grid">

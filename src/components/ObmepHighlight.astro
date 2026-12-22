@@ -1,0 +1,38 @@
+---
+import { obmep } from '../utils/obmep';
+import { internalPath } from '../utils/site';
+---
+
+<section id="destaque-obmep" class="section-tight surface" aria-labelledby="home-obmep-title">
+  <div class="shell obmep-feature">
+    <div>
+      <span class="eyebrow">Conquistas do JJR · OBMEP {obmep.year}</span>
+      <h2 id="home-obmep-title">Orgulho que se transforma em conquista!</h2>
+      <p>Quatro alunos do JJR se destacaram na Olimpíada Brasileira de Matemática. Dois chegaram à fase final e conquistaram Menção Honrosa.</p>
+      <a class="button button-navy" href={internalPath('/obmep')}>Conheça a conquista na OBMEP</a>
+    </div>
+    <div class="obmep-result">
+      <p class="obmep-score"><strong>{obmep.correct}/{obmep.total}</strong> acertos</p>
+      <p class="obmep-award">{obmep.award}</p>
+      <ul>
+        {obmep.students.map(({ name }) => <li>{name}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .obmep-feature { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); }
+  h2 { max-width: 18ch; margin-bottom: 1rem; }
+  p { color: var(--muted); }
+  .obmep-result { padding: clamp(1.5rem, 4vw, 3rem); border-radius: 2rem; background: var(--soft); }
+  .obmep-score { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; margin: 0; color: var(--navy); font-weight: 800; }
+  .obmep-score strong { font: 800 clamp(2.75rem, 6vw, 4.5rem)/1 var(--display); letter-spacing: -.045em; }
+  .obmep-award { margin: 1.25rem 0 .45rem; color: var(--lime-ink); font-weight: 800; }
+  ul { margin: 0; padding: 0; list-style: none; color: var(--navy); font-weight: 700; }
+  li + li { margin-top: .25rem; }
+  #destaque-obmep { scroll-margin-top: 78px; }
+  @media (max-width: 720px) {
+    .obmep-feature { grid-template-columns: 1fr; }
+  }
+</style>
